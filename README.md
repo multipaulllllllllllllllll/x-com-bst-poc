@@ -1,128 +1,125 @@
 # Trading Card Stack Sales Bot
 
-A simple tool to post trading card stacks on X (Twitter) and track interest.
+A simple tool to post trading card stacks on X (Twitter) and track interest from potential buyers.
 
-## How it works
+## How it works (simple steps)
 
-1. You create a folder for your card stack (like `stacks/stack-1/`)
-2. You put photos of the cards in that folder
-3. You run the tool to post each photo to X with a standard message
-4. The tool watches for replies (people claiming cards) and saves them to a CSV file
-
-## Setup
-
-### Prerequisites
-- You need to have the `xurl` command line tool installed and configured for your X account
-- You need ImageMagick installed (for image processing)
-- You need Python 3 installed
-
-### First-time setup
-1. Clone or copy this repository to your computer
-2. Make sure `xurl` is configured for your X account (run `xurl whoami` to test)
-3. Make sure ImageMagick is installed (`convert --version` should work)
-
-## Usage
-
-### Adding a new stack
-1. Create a folder inside `stacks/` for your stack, for example:
-   ```
-   stacks/
-   └── stack-1/
-       ├── main.jpg
-       ├── A1.jpg
-       └── A2.jpg
-   ```
-   Put your card photos in this folder (any .jpg, .jpeg, .png, or .webp files)
-
-2. Run the posting tool:
-   ```bash
-   cd /path/to/this/project
-   python3 sell_stack_photos.py
-   ```
-
-3. The tool will ask you for:
-   - Stack ID (e.g., 1 for stack-1)
-   - Date (e.g., 05/22/2026)
-   - Price per card (e.g., $1)
-
-4. For each photo, the tool will:
-   - Clean up the image (remove metadata, standardize format)
-   - Upload it to X
-   - Post it with a message like:
+1. **Make a folder for your stack** inside the `stacks/` folder
+   - Example: `stacks/my-awesome-stack/`
+2. **Put your card photos** in that folder (JPG, PNG, etc.)
+3. **Run the posting tool** - it will:
+   - Clean up your photos (remove private info, standardize format)
+   - Post each photo to X with a message like:
      ```
-     Stack 1 05/22/2026
+     Stack 1 May 22, 2026
      Claim by replying
      $1 each
 
      ⚠️ THIS IS ONLY A TEST - THESE ARE NOT FOR SALE ⚠️
 
-     Photo: A1.jpg
+     Photo: front.jpg
      ```
+4. **Check for replies** - people can reply to claim cards. Run the checker to see who's interested and save their responses.
 
-### Checking for claims (replies)
-After posting, people can reply to your post to claim cards. To check for replies:
+## Setting up (one-time)
 
+### What you need
+- A free X (Twitter) account
+- The `xurl` command line tool (already set up on your computer if you're using Hermes)
+- ImageMagick (for processing photos - usually already installed)
+- Python 3 (already installed on most computers)
+
+### First run
+1. Make sure you can post to X with `xurl`:
+   ```bash
+   xurl whoami
+   ```
+   Should show your account info (not an error).
+
+2. Make sure ImageMagick works:
+   ```bash
+   convert --version
+   ```
+   Should show version info (not an error).
+
+## Using the tool
+
+### Adding your first stack
+```
+# 1. Create a stack folder
+mkdir -p stacks/my-first-stack
+
+# 2. Copy your card photos into that folder
+cp /path/to/your/photos/* stacks/my-first-stack/
+
+# 3. Go to the project folder
+cd trading-cards
+
+# 4. Run the poster
+python3 sell_stack_photos.py
+```
+
+The tool will ask:
+- **Stack ID**: Use a number (like 1 for your first stack)
+- **Date**: When you're listing the cards (e.g., 05/22/2026)
+- **Price**: How much each card costs (e.g., $1)
+
+It will then post each photo to X.
+
+### Checking who wants your cards
+After people have had time to reply:
 ```bash
 python3 check_replies.py
 ```
+It will ask for:
+- **Post ID**: The long number from your original post (you can get this from X)
+- **Stack ID** (optional): If you give it, the tool will fill in the date and price automatically
 
-The tool will ask for:
-- The Post ID (from your original post)
-- Optional: Stack ID (to look up date/price from database)
+It will save replies to `claims.csv` with:
+- **username**: Who replied (their X handle)
+- **datetime**: When they replied
+- **reply**: What they said
+- **postid**: Which post they replied to
+- **post_text**: What your original post said
 
-It will then:
-- Search for replies to your post
-- For each reply, find the username of the person who replied
-- Save the results to `claims.csv` with columns:
-  - username (the replier's X handle)
-  - datetime (when they replied)
-  - reply (what they said)
-  - postid (the original post ID)
-  - post_text (the text of your original post)
+## What the tool does with your photos
+To make sure X accepts your images, the tool automatically:
+- Turns them into standard JPG format
+- Removes private information (like where/when the photo was taken)
+- Makes sure they're not too big (resizes if needed)
+- Keeps them looking good while making them easy to upload
 
-## Files in this project
+## Privacy and safety
+- **No secrets in this code**: All your X account info stays in your existing `xurl` setup
+- **Test mode disclaimer**: Every post says "THIS IS ONLY A TEST" so people know it's not real yet
+- **Only local files**: The tool only reads from and writes to folders in this project
+- **You control what's shared**: Only the photos you put in `stacks/` get posted
 
-- `sell_stack_photos.py`: The main tool for posting card stacks
-- `check_replies.py`: Tool to check for and record replies/claims
-- `trading_cards.db`: SQLite database that stores stack information (date, price)
-- `claims.csv`: CSV file that records all claimed cards (created automatically)
-- `stacks/`: Folder where you put your card stack folders
-
-## How it handles images
-To avoid problems with X's image processing, the tool automatically:
-- Converts images to RGB JPEG format
-- Strips metadata (like camera info, GPS, etc.)
-- Resizes large images to fit within 1200x1200 pixels
-- Sets quality to 90% (good balance of quality and file size)
-
-## Safety notes
-- The posts include a clear disclaimer: "THIS IS ONLY A TEST - THESE ARE NOT FOR SALE"
-- No API keys or secrets are stored in this repository
-- All authentication is handled by your pre-configured `xurl` tool
-- The tool only reads from and writes to the local project directory
-
-## Example workflow
+## Example: What you'll see
+After setting up, your folders might look like:
 ```
-# 1. Prepare your stack
-mkdir -p stacks/stack-2
-cp /path/to/your/card/photos/* stacks/stack-2/
-
-# 2. Post the stack
-cd trading-cards
-python3 sell_stack_photos.py
-#   Enter: Stack ID=2, Date=05/23/2026, Price=$2
-
-# 3. Later, check for claims
-python3 check_replies.py
-#   Enter the Post ID from the previous step
-#   (Optional) Enter Stack ID=2 to get date/price from database
+trading-cards/
+├── stacks/
+│   └── my-first-stack/
+│       ├── card1-front.jpg
+│       ├── card1-back.jpg
+│       └── card2.jpg
+├── sell_stack_photos.py
+├── check_replies.py
+├── trading_cards.db          (keeps track of your stacks)
+├── claims.csv                (fills up as people reply)
+└── README.md
 ```
 
-## Troubleshooting
-- If posts fail: Check that `xurl whoami` works and shows your account
-- If image uploads fail: Make sure ImageMagick is installed (`which convert`)
-- If you get authentication errors: Run `xurl auth status` to check your xurl setup
-- For detailed error messages: The scripts print debug information when they run
+## When you're ready to go live
+When you've tested everything and are ready to sell for real:
+1. Remove the "THIS IS ONLY A TEST" line from `sell_stack_photos.py` (look for the emoji warning)
+2. Consider adding payment instructions to your posts
+3. You might want to track actual sales separately from interest
 
-## License
-This project is open source and available for anyone to use and modify.
+## Need help?
+- If posts fail: Check that `xurl whoami` works
+- If image errors: Make sure `convert` command works (ImageMagick)
+- The tools print helpful error messages when things go wrong
+
+This tool is meant to be simple, safe, and easy to use for anyone who wants to test interest in their trading card stacks before setting up a full store.
