@@ -1,0 +1,30 @@
+# .gitignore for Trading Card Stack Sales Bot
+
+# SQLite database (contains user-specific stack data)
+trading_cards.db
+
+# CSV claims file (contains user-specific replies and usernames)
+claims.csv
+
+# Python cache directories
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pickle
+
+# ImageMagick temporary files (if any)
+*.tmp
+
+# Local photos directory (not part of the distributed code)
+photos/
+
+# Stacks directory (user-specific content)
+stacks/
+
+# Environment files (if ever added)
+.env
+.env.*
+
+# Logs
+*.log
